@@ -81,3 +81,8 @@ func (s *Store) RolesByEmail(ctx context.Context, email string) ([]string, error
 	}
 	return rec.Roles, nil
 }
+
+func (s *Store) Register(ctx context.Context, user guard.User) error {
+	_, err := s.client.Collection(s.collection).Doc(user.Email).Set(ctx, user)
+	return err
+}

@@ -27,7 +27,7 @@ func TestTokenExchange(t *testing.T) {
 		Issuer(testOrigin),
 		GoogleDesktop("desktop-client"),
 		WithValidator(googleProvider, fakeValidator{}),
-		WithRoleStore(guard.InMemoryRoleStore{"someone@example.com": {"admin"}}),
+		WithRoleStore(&guard.InMemoryRoleStore{{Email: "someone@example.com", Roles: []string{"admin"}}}),
 	)
 	require.NoError(t, err)
 	require.Nil(t, a.Flow, "the desktop audience alone does not add a browser provider")

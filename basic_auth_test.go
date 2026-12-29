@@ -74,8 +74,8 @@ func TestIssuerSignValidateRoundTrip(t *testing.T) {
 func TestIssuerRolesFromStore(t *testing.T) {
 	v, err := NewIssuer(IssuerConfig{
 		Issuer: testIssuer,
-		RoleStore: InMemoryRoleStore{
-			"alice@example.com": {"admin", "editor"},
+		RoleStore: &InMemoryRoleStore{
+			{Email: "alice@example.com", Roles: []string{"admin", "editor"}},
 		},
 	})
 	require.NoError(t, err)
@@ -91,8 +91,8 @@ func TestIssuerRolesFromStore(t *testing.T) {
 func TestIssuerRolesOverride(t *testing.T) {
 	v, err := NewIssuer(IssuerConfig{
 		Issuer: testIssuer,
-		RoleStore: InMemoryRoleStore{
-			"alice@example.com": {"admin"},
+		RoleStore: &InMemoryRoleStore{
+			{Email: "alice@example.com", Roles: []string{"admin"}},
 		},
 	})
 	require.NoError(t, err)
@@ -295,7 +295,7 @@ func TestIssuerExplicitKeys(t *testing.T) {
 
 func TestInMemoryRoleStore(t *testing.T) {
 	store := InMemoryRoleStore{
-		"alice@example.com": {"admin"},
+		{Email: "alice@example.com", Roles: []string{"admin"}},
 	}
 	roles, err := store.RolesByEmail(context.Background(), "alice@example.com")
 	require.NoError(t, err)

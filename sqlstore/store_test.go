@@ -101,7 +101,11 @@ func storeSuite(t *testing.T, newStore func(*testing.T) *Store) {
 	t.Run("Roles", func(t *testing.T) {
 		s := newStore(t)
 		ctx := t.Context()
-		require.NoError(t, s.SetUser(ctx, "alice@example.com", "first", "admin", "user"))
+		user := guard.User{
+			Email: "alice@example.com",
+			Roles: []string{"admin", "user"},
+		}
+		require.NoError(t, s.Register(ctx, user))
 		roles, err := s.Roles(ctx)
 		require.NoError(t, err)
 		require.Len(t, roles, 1)

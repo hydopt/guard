@@ -224,8 +224,8 @@ func TestFlow_CompleteLogin(t *testing.T) {
 func TestFlow_MintsGuardTokens(t *testing.T) {
 	issuer, err := guard.NewIssuer(guard.IssuerConfig{
 		Issuer: "https://auth.example.test",
-		RoleStore: guard.InMemoryRoleStore{
-			"someone@example.com": {"admin"},
+		RoleStore: &guard.InMemoryRoleStore{
+			{Email: "someone@example.com", Roles: []string{"admin"}},
 		},
 	})
 	require.NoError(t, err)

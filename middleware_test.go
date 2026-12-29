@@ -343,9 +343,11 @@ func (e errRoleStore) RolesByEmail(_ context.Context, _ string) ([]string, error
 	return nil, e.err
 }
 
+func (e errRoleStore) Register(context.Context, User) error { return nil }
+
 func TestEnrichFromStoreAppendsRoles(t *testing.T) {
 	user := &User{Email: "alice@example.com", Roles: []string{"stale"}}
-	store := InMemoryRoleStore{"alice@example.com": {"admin", "editor"}}
+	store := &InMemoryRoleStore{{Email: "alice@example.com", Roles: []string{"admin", "editor"}}}
 
 	var gotRoles []string
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -367,7 +369,7 @@ func TestEnrichFromStoreAppendsRoles(t *testing.T) {
 // all; the store alone decides what the user may do.
 func TestEnrichFromStoreAddsRolesToRolelessUser(t *testing.T) {
 	user := &User{Email: "alice@example.com"}
-	store := InMemoryRoleStore{"alice@example.com": {"admin"}}
+	store := &InMemoryRoleStore{{Email: "alice@example.com", Roles: []string{"admin"}}}
 
 	var gotRoles []string
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -388,8 +390,8 @@ func TestEnrichFromStoreAddsRolesToRolelessUser(t *testing.T) {
 // Chaining stores unions their roles; overlapping roles appear once.
 func TestEnrichFromStoreChainsStores(t *testing.T) {
 	user := &User{Email: "alice@example.com", Roles: []string{"viewer"}}
-	storeA := InMemoryRoleStore{"alice@example.com": {"admin", "editor"}}
-	storeB := InMemoryRoleStore{"alice@example.com": {"editor", "auditor"}}
+	storeA := &InMemoryRoleStore{{Email: "alice@example.com", Roles: []string{"admin", "editor"}}}
+	storeB := &InMemoryRoleStore{{Email: "alice@example.com", Roles: []string{"editor", "auditor"}}}
 
 	var gotRoles []string
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -429,7 +431,7 @@ func TestEnrichFromStoreKeepsExistingRolesOnStoreError(t *testing.T) {
 
 func TestEnrichFromStoreEmptyStoreResultKeepsExistingRoles(t *testing.T) {
 	user := &User{Email: "alice@example.com", Roles: []string{"admin"}}
-	store := InMemoryRoleStore{}
+	store := &InMemoryRoleStore{}
 
 	var gotRoles []string
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -454,6 +456,8 @@ type sliceRoleStore struct{ roles []string }
 func (s *sliceRoleStore) RolesByEmail(_ context.Context, _ string) ([]string, error) {
 	return s.roles, nil
 }
+
+func (s *sliceRoleStore) Register(context.Context, User) error { return nil }
 
 func TestEnrichFromStoreDoesNotMutateStoreResult(t *testing.T) {
 	user := &User{Email: "alice@example.com"}
