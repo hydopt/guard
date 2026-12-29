@@ -59,3 +59,18 @@ func TestStore_ImplementsInterfaces(t *testing.T) {
 	var _ guard.CredentialStore = s
 	var _ guard.RoleStore = s
 }
+
+func TestStoreRegister(t *testing.T) {
+	s := newTestStore(t)
+	user := guard.User{
+		Email: "john@example.com",
+		Roles: []string{"admin"},
+	}
+
+	ctx := context.Background()
+	err := s.Register(ctx, user)
+	require.NoError(t, err)
+
+	roles, err := s.RolesByEmail(ctx, "john@example.com")
+	require.Equal(t, user.Roles, roles)
+}

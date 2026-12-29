@@ -245,8 +245,8 @@ func TestSetupOptionsOverrideEnvRoles(t *testing.T) {
 	t.Setenv(EnvOrigin, testOrigin)
 	t.Setenv(guard.EnvRoles, "alice@example.com;env")
 
-	explicit := guard.InMemoryRoleStore{
-		"alice@example.com": {"explicit"},
+	explicit := &guard.InMemoryRoleStore{
+		{Email: "alice@example.com", Roles: []string{"explicit"}},
 	}
 	mux := http.NewServeMux()
 	a, err := Setup(mux, WithRoleStore(explicit))

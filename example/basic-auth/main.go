@@ -78,9 +78,9 @@ func main() {
 		"bob@example.com":   "password",
 	})
 
-	roles := guard.InMemoryRoleStore{
-		"alice@example.com": {"admin", "user"},
-		"bob@example.com":   {"user"},
+	roles := &guard.InMemoryRoleStore{
+		{Email: "alice@example.com", Roles: []string{"admin", "user"}},
+		{Email: "bob@example.com", Roles: []string{"user"}},
 	}
 
 	mux := http.NewServeMux()

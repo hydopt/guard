@@ -10,11 +10,22 @@ import "context"
 // on top, one or many, via chaining.
 type RoleStore interface {
 	RolesByEmail(ctx context.Context, email string) ([]string, error)
+	Register(ctx context.Context, user User) error
 }
 
-// InMemoryRoleStore is a RoleStore backed by a static email-to-roles map.
-type InMemoryRoleStore map[string][]string
+// InMemoryRoleStore is a RoleStore backed by a static slice of users.
+type InMemoryRoleStore []User
 
 func (s InMemoryRoleStore) RolesByEmail(_ context.Context, email string) ([]string, error) {
-	return s[email], nil
+	for _, u := range s {
+		if u.Email == email {
+			return u.Roles, nil
+		}
+	}
+	return nil, nil
+}
+
+func (s *InMemoryRoleStore) Register(_ context.Context, user User) error {
+	*s = append(*s, user)
+	return nil
 }

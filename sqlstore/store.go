@@ -272,3 +272,7 @@ func (s *Store) Roles(ctx context.Context) (map[string][]string, error) {
 	}
 	return result, rows.Err()
 }
+
+func (s *Store) Register(ctx context.Context, user guard.User) error {
+	return s.SetUser(ctx, user.Email, "", user.Roles...)
+}

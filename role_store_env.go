@@ -67,3 +67,9 @@ func trimRoles(fields []string) []string {
 func (s *EnvRoleStore) RolesByEmail(_ context.Context, email string) ([]string, error) {
 	return s.roles[email], nil
 }
+
+// Register records the user in memory; the environment is only read at startup.
+func (s *EnvRoleStore) Register(_ context.Context, user User) error {
+	s.roles[user.Email] = user.Roles
+	return nil
+}
